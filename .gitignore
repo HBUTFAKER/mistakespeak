@@ -1,0 +1,12 @@
+# 本地专用文件，不进仓库
+index.local.html
+*.local.html
+
+# 测试用图与截图
+hw.png
+shot-*.png
+test*.js
+
+# 系统
+Thumbs.db
+.DS_Store
