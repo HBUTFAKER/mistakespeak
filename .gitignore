@@ -10,3 +10,4 @@ test*.js
 # 系统
 Thumbs.db
 .DS_Store
+key.txt

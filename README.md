@@ -108,11 +108,23 @@ DeepSeek `deepseek-flash` 讲一道题约 **1 分钱**，10 元能讲 700–900 
 
 默认关闭「深度思考」以换取速度（约 4 秒出结果）；学生点「还是不懂」时才开启，讲得更深。
 
+## 本地怎么跑
+
+```
+python make-local.py     # 由 index.html 生成 index.local.html，密钥从 key.txt 读
+```
+
+双击 `index.local.html` 即可使用。`key.txt`、`index.local.html` 都写在 `.gitignore` 里，不会被推到 GitHub。
+改动 `index.html` 之后重跑一次 `make-local.py`，本地版才同步。
+
 ## 文件
 
 ```
-index.html    全部内容：界面、样式、提示词、接口调用，单文件无依赖
-README.md     本文件
+index.html        全部内容：界面、样式、提示词、接口调用，单文件无依赖
+make-local.py     生成本地带密钥副本（密钥读 key.txt 或环境变量 DS_KEY）
+index.local.html  本机运行版，含密钥，不进仓库
+key.txt           密钥，不进仓库
+README.md         本文件
 ```
 
 外部只依赖一个 KaTeX CDN 用于渲染数学公式，断网时会退化成纯文本公式，不影响阅读。
