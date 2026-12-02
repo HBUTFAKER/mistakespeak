@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<meta content="#f6f4ef" name="theme-color">
+<title data-pnid-children="OqqkBhrsYXNAY1JZIrQNzo">错题讲解机</title>
+<link href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style data-pnid-children="dsmUro6TYrRplNSuHhKYwo">
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:#f6f4ef;
+  color:#23262b;
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:660px;margin:0 auto;padding:0 18px calc(48px + env(safe-area-inset-bottom));}
+
+/* ---------- header ---------- */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(24px + env(safe-area-inset-top)) 0 20px}
+.hdr h1{margin:0;font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.2}
+.hdr .sub{margin:7px 0 0;font-size:13.5px;color:#8a8378;letter-spacing:.2px}
+.btn-settings{
+  flex:0 0 auto;margin-top:4px;border:1px solid #e2ddd2;background:#fffdf9;color:#6b6559;
+  font-size:13px;padding:8px 13px;border-radius:11px;font-family:inherit;cursor:pointer;
+}
+.btn-settings:active{transform:scale(.96)}
+
+/* ---------- tip ---------- */
+.tip{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:#fff8e8;border:1px solid #f2e2bd;color:#8a5a12;
+  font-size:13.5px;padding:12px 14px;border-radius:14px;margin-bottom:16px;line-height:1.5;
+}
+.tip button{
+  border:0;background:#8a5a12;color:#fff;font-family:inherit;font-size:13px;
+  padding:6px 12px;border-radius:9px;cursor:pointer;
+}
+
+/* ---------- shot ---------- */
+.shot{
+  background:#fffdf9;border:2px dashed #ddd6c7;border-radius:22px;
+  overflow:hidden;position:relative;transition:border-color .2s,background .2s;
+}
+.shot:active{border-color:#c9c0ad}
+.shot.has-img{border-style:solid;border-color:#eae4d7;background:#fff}
+.shot-empty{
+  min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:26px;cursor:pointer;text-align:center;
+}
+.shot-icon{font-size:34px;line-height:1;margin-bottom:8px;filter:grayscale(.15)}
+.shot-t{font-size:17px;font-weight:600;color:#2b2f36}
+.shot-s{font-size:13px;color:#9a9384}
+.shot img{width:100%;display:block;max-height:60vh;object-fit:contain;background:#f0ece3}
+.shot{display:block;cursor:pointer;-webkit-user-select:none;user-select:none}
+.shot-actions{display:flex;gap:10px;margin-top:10px}
+.pick-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  border:1.5px solid #e5dfd2;background:#fffdf9;color:#454a52;
+  font-size:15.5px;padding:13px 8px;border-radius:14px;cursor:pointer;
+  -webkit-user-select:none;user-select:none;transition:background .12s,transform .12s;
+}
+.pick-btn:active{background:#f1ede4;transform:scale(.985)}
+.file-in{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;overflow:hidden}
+
+/* ---------- fields ---------- */
+.picks{margin-top:20px;display:flex;flex-direction:column;gap:9px}
+.pick-row{display:flex;align-items:center;gap:10px}
+.pick-lab{font-size:13px;color:#8a8378;flex:0 0 auto;white-space:nowrap;letter-spacing:1px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none;flex:1}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  border:1.5px solid #e5dfd2;background:#fffdf9;color:#6b6559;font-family:inherit;
+  font-size:13px;padding:7px 11px;border-radius:999px;white-space:nowrap;
+  cursor:pointer;flex:0 0 auto;transition:all .15s;
+}
+.chip:active{transform:scale(.95)}
+.chip.on{background:#2f5fd0;border-color:#2f5fd0;color:#fff;font-weight:600}
+@media (max-width:400px){
+  .app{padding-left:14px;padding-right:14px}
+  .chip{font-size:12.5px;padding:7px 9px}
+  .chips{gap:5px}
+  .pick-lab{flex:0 0 auto;font-size:12.5px;letter-spacing:0}
+  .pick-row{gap:8px}
+  .hdr h1{font-size:24px}
+}
+.field{display:block;margin-top:20px}
+.lab{display:block;font-size:14.5px;font-weight:600;color:#33383f;margin-bottom:9px}
+.field input,.field textarea{
+  width:100%;font-family:inherit;font-size:16.5px;color:#23262b;
+  background:#fffdf9;border:1.5px solid #e5dfd2;border-radius:14px;
+  padding:14px 15px;outline:none;transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;appearance:none;
+}
+.field input::placeholder,.field textarea::placeholder{color:#b3ac9e}
+.field input:focus,.field textarea:focus{border-color:#2f5fd0;box-shadow:0 0 0 4px rgba(47,95,208,.09);background:#fff}
+.field textarea{resize:vertical;line-height:1.6}
+
+/* ---------- buttons ---------- */
+.primary{
+  width:100%;margin-top:26px;border:0;border-radius:16px;background:#2f5fd0;color:#fff;
+  font-family:inherit;font-size:18px;font-weight:600;letter-spacing:.5px;
+  padding:17px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(47,95,208,.55);
+  transition:transform .12s,opacity .15s,box-shadow .15s;
+}
+.primary:active{transform:scale(.985);box-shadow:0 4px 12px -6px rgba(47,95,208,.5)}
+.primary:disabled{background:#cfcabd;box-shadow:none;color:#fff;cursor:default;opacity:.9}
+.ghost{
+  flex:1;border:1.5px solid #e5dfd2;background:#fffdf9;color:#5c574c;font-family:inherit;
+  font-size:15px;padding:12px;border-radius:13px;cursor:pointer;
+}
+.ghost:active{background:#f4f0e8}
+.hint{margin:14px 4px 0;font-size:12.5px;color:#a29b8c;text-align:center;line-height:1.6}
+
+.back{
+  border:0;background:none;color:#7a7469;font-family:inherit;font-size:14.5px;
+  padding:10px 0 14px;cursor:pointer;
+}
+
+/* ---------- result ---------- */
+.qcard{background:#fff;border-radius:20px;padding:0 0 18px;margin-bottom:18px;overflow:hidden;box-shadow:0 1px 2px rgba(60,50,30,.05),0 14px 30px -22px rgba(60,50,30,.5)}
+.qhead{padding:17px 15px 14px;background:#f2efe7;border-bottom:1px solid #eae5d9;display:flex;align-items:center;gap:9px}
+.qhead .dot{width:8px;height:8px;border-radius:50%;background:#2f5fd0;flex:0 0 auto}
+.qhead h2{margin:0;font-size:17.5px;font-weight:700;color:#23262b;letter-spacing:.2px}
+.sec{margin:10px 15px 0;padding:13px 15px;border-radius:14px;background:#faf8f3;font-size:16.5px}
+.sec-h{font-size:12.5px;font-weight:700;letter-spacing:1px;color:#8a8378;margin:0 0 7px}
+.sec p{margin:0 0 8px}
+.sec p:last-child{margin-bottom:0}
+.sec ol,.sec ul{margin:6px 0 0;padding-left:0;list-style:none;counter-reset:step}
+.sec ol li{counter-increment:step;position:relative;padding-left:31px;margin-bottom:11px}
+.sec ol li:last-child{margin-bottom:0}
+.sec ol li::before{
+  content:counter(step);position:absolute;left:0;top:1px;
+  width:22px;height:22px;border-radius:50%;background:#15803d;color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.sec ul li{position:relative;padding-left:16px;margin-bottom:7px}
+.sec ul li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:#b9b2a3}
+.sec code{background:#efece4;padding:1px 5px;border-radius:5px;font-size:.92em;font-family:ui-monospace,Menlo,monospace}
+
+.sec.s-q{background:#efece3}
+.sec.s-kp{background:#eef3ff}
+.sec.s-kp .sec-h{color:#2f5fd0}
+.sec.s-err{background:#fff3ec}
+.sec.s-err .sec-h{color:#c2500f}
+.sec.s-idea{background:#eef3ff}
+.sec.s-idea .sec-h{color:#2f5fd0}
+.sec.s-idea p{font-size:17px}
+.sec.s-steps{background:#effaf3}
+.sec.s-steps .sec-h{color:#15803d}
+.sec.s-pit{background:#fffaeb}
+.sec.s-pit .sec-h{color:#b45309}
+.sec.s-ex{background:#f5f1ff}
+.sec.s-ex .sec-h{color:#6d28d9}
+.sec.s-ans{background:#f4f2ec;padding:0;overflow:hidden}
+.sec.s-ans summary{padding:13px 16px;font-size:13.5px;font-weight:600;color:#7a7469;cursor:pointer;list-style:none}
+.sec.s-ans summary::-webkit-details-marker{display:none}
+.sec.s-ans summary::before{content:"▸";display:inline-block;margin-right:6px;transition:transform .15s}
+.sec.s-ans[open] summary::before{content:"▾"}
+.sec.s-ans .ans-body{padding:0 16px 15px}
+
+.qfoot{display:flex;gap:10px;margin:16px 15px 0}
+.mini{
+  flex:1;border:1.5px solid #e5dfd2;background:#fffdf9;color:#5c574c;
+  font-family:inherit;font-size:14.5px;padding:11px;border-radius:12px;cursor:pointer;
+}
+.mini.on{border-color:#15803d;background:#effaf3;color:#15803d;font-weight:600}
+.mini.on-bad{border-color:#c2500f;background:#fff3ec;color:#c2500f;font-weight:600}
+.followup{margin:14px 15px 0;padding:14px 16px;background:#fff8e8;border-radius:14px;border:1px solid #f2e2bd}
+.followup h3{margin:0 0 8px;font-size:13px;color:#8a5a12;letter-spacing:.5px}
+
+/* ---------- overlay ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(246,244,239,.94);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:60;
+}
+.loader{width:38px;height:38px;border:3px solid #e2ddd2;border-top-color:#2f5fd0;border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadingText{font-size:15px;color:#7a7469;margin:0;text-align:center;padding:0 30px}
+
+/* ---------- sheet ---------- */
+.mask{position:fixed;inset:0;background:rgba(30,26,20,.42);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.sheet{
+  width:100%;max-width:660px;max-height:90vh;overflow-y:auto;background:#f6f4ef;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(28px + env(safe-area-inset-bottom));
+  animation:up .26s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet .sd{font-size:13px;color:#8a8378;margin:0 0 20px;line-height:1.6}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.sheet label{display:block;margin-top:16px}
+.sheet .lab{font-size:13.5px}
+.sheet input,.sheet select,.sheet textarea{
+  width:100%;font-family:inherit;font-size:15px;color:#23262b;background:#fffdf9;
+  border:1.5px solid #e5dfd2;border-radius:12px;padding:11px 13px;outline:none;-webkit-appearance:none;appearance:none;
+}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:#2f5fd0}
+.sheet details{margin-top:18px;background:#fffdf9;border:1px solid #eae4d7;border-radius:14px;padding:13px 15px}
+.sheet summary{font-size:13.5px;font-weight:600;color:#5c574c;cursor:pointer}
+.sheet details p,.sheet details li{font-size:13px;color:#7a7469;line-height:1.75}
+.sheet details ol{padding-left:18px;margin:8px 0 0}
+.sheet .status{font-size:13px;margin-top:10px;min-height:18px}
+.sheet .status.ok{color:#15803d}
+.sheet .status.bad{color:#c2500f}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-x{border:0;background:#ece8de;color:#6b6559;width:32px;height:32px;border-radius:50%;font-size:14px;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.sheet-x:active{transform:scale(.94)}
+.rec{margin-top:20px;border-top:1px solid #e5dfd2;padding-top:16px}
+.rec>summary{font-size:14px;font-weight:600;color:#5c574c;cursor:pointer;list-style:none}
+.rec>summary::-webkit-details-marker{display:none}
+.rec>summary::before{content:"▸";display:inline-block;margin-right:6px}
+.rec[open]>summary::before{content:"▾"}
+.rec-item{background:#fffdf9;border:1px solid #eae4d7;border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:13px;color:#5c574c}
+.rec-item .t{font-size:11.5px;color:#a29b8c;display:block;margin-bottom:3px}
+.rec-item .bad{color:#c2500f;font-weight:600}
+.rec-empty{font-size:13px;color:#a29b8c}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(32,35,40,.93);color:#fff;font-size:14px;padding:11px 18px;border-radius:12px;
+  z-index:90;max-width:78vw;text-align:center;line-height:1.5;opacity:1;transition:opacity .35s;
+  box-shadow:0 10px 28px -10px rgba(0,0,0,.5);
+}
+/* ---------- misc ---------- */
+.err-box{background:#fff3ec;border:1px solid #f5d3bf;color:#a8400c;border-radius:14px;padding:15px 17px;font-size:14.5px;line-height:1.7;margin-top:8px}
+.err-box b{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div>
+      <h1><!--pnid:3P6Lp174Ck51esJ4x0qyC8-->错题讲解机</h1>
+      <p class="sub"><!--pnid:bxWCamyaCgow8hSqvpKdZ2-->拍下来，告诉我是哪几题，我一步步讲给你听</p>
+    </div>
+    <button class="btn-settings" id="btnSettings"><!--pnid:sgETiBCmprKvQQWpfeRVTE-->设置</button>
+  </header>
+
+  <main id="viewHome">
+    <div class="tip" hidden id="keyTip">
+      <span><!--pnid:PDKQDfCUtv09xiF13hEhPv-->这个页面还没开通。把手机交给老师或家长，设置一次就能用。</span>
+      <button id="tipOpen"><!--pnid:tbnWVxzEzfaZ88Yoc27Qwi-->老师设置</button>
+      <button id="tipDemo" style="background:#fff; color:#8a5a12; border:1px solid #e0c48c"><!--pnid:HwTsUvygX59r8OmZLXeUYO-->先看效果</button>
+    </div>
+
+    <label class="shot" for="fileLib" id="shotBox">
+      <div class="shot-empty" id="shotEmpty">
+        <div class="shot-icon"><!--pnid:209fYOyllNljCE3Gyi3wLT-->🖼</div>
+        <div class="shot-t"><!--pnid:1HeROj7v3WWqMfGlfdorHV-->拍下这页作业</div>
+        <div class="shot-s"><!--pnid:gV9adfLU8cwdKEEXEE1z3M-->点这里选照片，或看下面的按钮</div>
+      </div>
+      <img alt="作业照片" hidden id="shotImg">
+    </label>
+
+    <input accept="image/*" capture="environment" class="file-in" id="fileCam" type="file">
+    <input accept="image/*" class="file-in" id="fileLib" type="file">
+
+    <div class="shot-actions" id="shotActions">
+      <label class="pick-btn" for="fileCam"><!--pnid:mWIZtnJAN3cv8HratKW5xZ-->📷 拍照</label>
+      <label class="pick-btn" for="fileLib"><!--pnid:S5Bj1KQKPPuQ14XzYmxX2G-->🖼 从相册选</label>
+    </div>
+
+    <div class="picks">
+      <div class="pick-row">
+        <span class="pick-lab"><!--pnid:60ElHPeu5RyDqkfbChUiak-->科目</span>
+        <div class="chips" id="chipsSubject">
+          <button class="chip on" data-v><!--pnid:71VrtjWFyzsIEWNh1QGOKu-->自动</button>
+          <button class="chip" data-v="数学"><!--pnid:4Ljv5BXkElPYwYWHZ6Ehcu-->数学</button>
+          <button class="chip" data-v="语文"><!--pnid:vNfxyXgeWwTOzlRCY66txZ-->语文</button>
+          <button class="chip" data-v="英语"><!--pnid:sJujbL7VbPMcQDfmKFWDhn-->英语</button>
+          <button class="chip" data-v="物理"><!--pnid:Y26v3OaMqWVlqkTLL50URI-->物理</button>
+          <button class="chip" data-v="化学"><!--pnid:v3uHc8TXa15ATBBOA9xPOr-->化学</button>
+        </div>
+      </div>
+      <div class="pick-row">
+        <span class="pick-lab"><!--pnid:u8kUdewEqXzALHeo4W2wwX-->年级</span>
+        <div class="chips" id="chipsGrade">
+          <button class="chip on" data-v><!--pnid:BjuiHsomMTZIJMElIZSihF-->自动</button>
+          <button class="chip" data-v="六年级"><!--pnid:gLP76Z5g8SOfHxDS7UeXFp-->六</button>
+          <button class="chip" data-v="七年级"><!--pnid:tnHpcbOCeXKgI8w93adyK8-->七</button>
+          <button class="chip" data-v="八年级"><!--pnid:4DNYN9VWkMiwuncNJWn65W-->八</button>
+          <button class="chip" data-v="九年级"><!--pnid:J5u4nySNq8RsmIrQ0l8CZR-->九</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="lab"><!--pnid:aYT2malRjxw3udB00C7nx6-->哪几题做错了？</span>
+      <input autocomplete="off" id="wrongList" placeholder="比如：第3题、第5题(2)，或「打红叉的题」">
+    </label>
+
+    <label class="field">
+      <span class="lab"><!--pnid:qGQdta9P1ZeUTMnSPJmabg-->补充一句（可以不填）</span>
+      <textarea id="myAnswer" placeholder="我算出来是 24，老师说不对 / 我卡在第二步" rows="2"></textarea>
+    </label>
+
+    <button class="primary" disabled id="btnGo"><!--pnid:KqNvpYeZXkbPW19p2yzdbm-->讲 给 我 听</button>
+    <p class="hint"><!--pnid:8wxlYRpvB4ZWXywRXymq4G-->拍清楚一点、离近一点，比拍整页更容易认对。<br><!--pnid:25VUdvpMUGURHxN4mBg4Tx-->只讲你指出的题；看不懂可以点「还是不懂」。</p>
+  </main>
+
+  <main hidden id="viewResult">
+    <button class="back" id="btnBack"><!--pnid:ABgPg6KqE7NEppj4zDedcm-->← 再拍一页</button>
+    <div id="resultBody"></div>
+  </main>
+</div>
+
+<div class="overlay" hidden id="loading">
+  <div class="loader"></div>
+  <p id="loadingText"><!--pnid:kNnHLwV1UT7IL1Hlr53yEB-->正在看你的作业…</p>
+</div>
+
+<div class="mask" hidden id="mask">
+  <div class="sheet" id="sheet">
+    <div class="sheet-top">
+      <h2><!--pnid:Dv0GW4G9Fi6y0MUjnLzsk1-->设置</h2>
+      <button aria-label="关闭" class="sheet-x" id="btnClose2"><!--pnid:sdUpKku2ERuSLqfBvQ3prX-->✕</button>
+    </div>
+    <p class="sd" id="cfgNow"><!--pnid:3LKlH6EuJA3uWiPnjBXtp1-->把 API 密钥粘进来，点确定就行。我会自动认出是哪家的。</p>
+
+    <label>
+      <span class="lab"><!--pnid:d4tITR7DvEyxV7FZysy9rO-->API 密钥</span>
+      <input autocomplete="off" id="fKey" placeholder="sk-..." spellcheck="false" type="password">
+    </label>
+
+    <button class="primary" id="btnSave" style="margin-top:14px; padding:15px; font-size:17px; box-shadow:none"><!--pnid:HYmu3mxeyYzwXIgVmqli77-->确 定</button>
+    <div class="status" id="testStatus"></div>
+
+    <details id="advBox">
+      <summary><!--pnid:KaR99M8h8Bi71Dkm43c3No-->高级设置（一般不用动）</summary>
+      <label>
+        <span class="lab"><!--pnid:3PJWSIQhKvgv2Mbs4qovrm-->服务商</span>
+        <select id="fProvider">
+          <option value="deepseek"><!--pnid:exLp5GMiL4ETwlPjOnJexB-->DeepSeek</option>
+          <option value="siliconflow"><!--pnid:VZKsLz1AcAAeA6KoMHX07t-->硅基流动</option>
+          <option value="dashscope"><!--pnid:jyp4BYQaB7NV7Iit9l84qJ-->阿里通义百炼</option>
+          <option value="ark"><!--pnid:boWez2vFaF4Zhdm4OTuJEt-->火山方舟（豆包）</option>
+          <option value="moonshot"><!--pnid:KyXwevef1xP778xUGuBoxo-->Kimi</option>
+          <option value="custom"><!--pnid:3kKOsyX1N5qtVj4SBSZJds-->自定义（OpenAI 兼容）</option>
+        </select>
+      </label>
+      <label><span class="lab"><!--pnid:DRBzf8Fj6dEHD34pu5WPSx-->接口地址</span><input id="fBase" placeholder="https://..."></label>
+      <label><span class="lab"><!--pnid:YI4fZihSXjSkBhzcMLe3UT-->模型名</span><input id="fModel" placeholder="模型名称"></label>
+      <button class="ghost" id="btnTest" style="width:100%; margin-top:12px"><!--pnid:WA6aHNKHE8lVgMLqkUNk7b-->测试这套配置</button>
+    </details>
+
+    <details>
+      <summary><!--pnid:kB3GRniKXD3uDm2MGpq9m4-->密钥怎么申请？（3 分钟）</summary>
+      <ol>
+        <li><!--pnid:f8MvZQq19gX2LMVnhdMht1-->打开 <b><!--pnid:XC7hPVc6rkPCzAWLLtl2l8-->cloud.siliconflow.cn</b><!--pnid:Ac5Li59JJBmspTSte0nD0r-->，用手机号注册登录。</li>
+        <li><!--pnid:8XufaomhyonTVIyRxHsk90-->左边菜单点「API 密钥」→「新建密钥」，复制那串 sk- 开头的字符。</li>
+        <li><!--pnid:IF1filCZI3K9AjkcKxxtAM-->回到这里粘进上面的框，点「确定」。新用户有免费额度，讲几百道题够用。</li>
+      </ol>
+      <p style="margin:10px 0 0"><!--pnid:NtsLYOsB7SnU4Sjrudrn9O-->自动识别支持：DeepSeek、硅基流动、阿里通义百炼、Kimi。用别家的密钥，展开「高级设置」自己填地址和模型名。</p>
+      <p style="margin:6px 0 0"><!--pnid:prwKzzVYySeCA55yXpuwvX-->密钥只存在这台设备的浏览器里，不会上传到任何地方，也不会显示给学生。</p>
+    </details>
+
+    <button class="ghost" id="btnLink" style="width:100%; margin-top:16px"><!--pnid:Af7I0MhaBnwS6vA5DNGI3n-->复制「学生链接」· 学生点开就能用</button>
+    <p style="font-size:12px; color:#a29b8c; margin:8px 2px 0; line-height:1.6"><!--pnid:qMGVGsKtF4q2rcjzXup2j5-->链接里带着密钥，只发给你自己的学生，不要发到公开的地方。</p>
+
+    <details class="rec">
+      <summary><!--pnid:E2jqWTzqeBnAh4DDAxLLuR-->学生提问记录<span id="recCount"></span></summary>
+      <div id="recList" style="margin-top:10px"><p class="rec-empty"><!--pnid:g59ApMLQjLSP5gAfNQpo3n-->还没有记录。</p></div>
+      <button class="ghost" id="btnClearRec" style="margin-top:10px; font-size:13px; padding:9px"><!--pnid:cwwn8v4EEq05t7LyKQIOGp-->清空记录</button>
+    </details>
+
+    <button class="ghost" id="btnClose" style="width:100%; margin-top:18px"><!--pnid:KBr611JQT3Z79U4bMq9Gdz-->关闭</button>
+  </div>
+</div>
+
+<script data-pnid-children="PWR97PzYZJVd9QzsIzI467">
+(function(){
+"use strict";
+
+/* ================= 配置 ================= */
+/* ========== 默认密钥 ==========
+   想让所有人打开网页就直接用你的 API，把 apiKey 填上（"sk-..."）。
+   留空则走正常的「设置」流程。
+   提醒：写在这里，查看网页源码的人能看到这串密钥，只把链接发给自己学生。 */
+var BAKED = {
+  provider: "deepseek",
+  baseUrl:  "https://api.deepseek.com",
+  model:    "deepseek-flash",
+  apiKey:   ""   // 在这里填你自己的密钥，或打开网页点右上角「设置」填一次
+};
+
+var PRESETS = {
+  deepseek:    { name:"DeepSeek", base:"https://api.deepseek.com", model:"deepseek-flash" },
+  siliconflow: { name:"硅基流动", base:"https://api.siliconflow.cn/v1", model:"Qwen/Qwen2.5-VL-72B-Instruct" },
+  dashscope:   { name:"阿里通义", base:"https://dashscope.aliyuncs.com/compatible-mode/v1", model:"qwen-vl-max" },
+  ark:         { name:"火山方舟", base:"https://ark.cn-beijing.volces.com/api/v3", model:"" },
+  moonshot:    { name:"Kimi", base:"https://api.moonshot.cn/v1", model:"moonshot-v1-8k-vision-preview" },
+  custom:      { name:"自定义", base:"", model:"" }
+};
+var PROBE_ORDER = ["deepseek", "siliconflow", "dashscope", "moonshot"];
+var CFG_KEY = "cuoti.cfg.v1";
+var REC_KEY = "cuoti.records.v1";
+
+function getCfg(){
+  var c = {};
+  try { c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch(e){ c = {}; }
+  if (!c.apiKey && BAKED.apiKey){
+    return { provider:BAKED.provider, baseUrl:BAKED.baseUrl, model:BAKED.model, apiKey:BAKED.apiKey };
+  }
+  return c;
+}
+function setCfg(c){ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+
+/* ---- 自动识别：拿密钥去试接口，谁认就是谁 ---- */
+function setStatus(msg, cls){
+  var st = $("testStatus");
+  if (!st) return;
+  st.className = "status" + (cls ? " " + cls : "");
+  st.textContent = msg || "";
+}
+function shortModel(m){ return String(m || "").split("/").pop(); }
+
+function pickVision(ids, providerId){
+  if (!ids || !ids.length) return null;
+
+  // DeepSeek 只有视觉型号能看图，chat / reasoner 会直接报 400
+  if (providerId === "deepseek"){
+    var i0 = ids.indexOf("deepseek-flash");
+    if (i0 >= 0) return ids[i0];
+    for (var a = 0; a < ids.length; a++){ if (/vision/i.test(ids[a])) return ids[a]; }
+    return null;
+  }
+
+  var rules = [/Qwen3-VL/i, /Qwen2\.5-VL-72B/i, /Qwen2\.5-VL/i, /qwen-vl-max/i, /glm-4\.\d*v/i, /vision/i, /-vl/i];
+  for (var i = 0; i < rules.length; i++){
+    for (var j = 0; j < ids.length; j++){
+      if (rules[i].test(ids[j])) return ids[j];
+    }
+  }
+  return null;
+}
+
+async function probeProvider(id, key){
+  var p = PRESETS[id];
+  if (!p || !p.base) return null;
+
+  // 先看能不能列出模型：能列出来，说明密钥就是这家的，还不用花额度
+  try {
+    var r = await fetch(p.base + "/models", { headers: { Authorization: "Bearer " + key } });
+    if (r.status === 401 || r.status === 403) return null;
+    if (r.ok){
+      var list = null;
+      try { var j = await r.json(); list = (j.data || []).map(function(m){ return m.id; }); } catch(e){}
+      return { model: pickVision(list, id) || p.model };
+    }
+  } catch(e){}
+
+  // 不支持列模型的，直接发一句最短的话试
+  if (!p.model) return null;
+  try {
+    var r2 = await fetch(p.base + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({ model: p.model, messages: [{ role: "user", content: "在吗" }], max_tokens: 4 })
+    });
+    if (r2.ok) return { model: p.model };
+  } catch(e){}
+  return null;
+}
+
+function syncAdv(c){
+  $("fProvider").value = PRESETS[c.provider] ? c.provider : "custom";
+  $("fBase").value = c.baseUrl || "";
+  $("fModel").value = c.model || "";
+}
+
+async function detectAndSave(key){
+  for (var i = 0; i < PROBE_ORDER.length; i++){
+    var id = PROBE_ORDER[i];
+    setStatus("正在识别…（试试 " + PRESETS[id].name + "）");
+    var hit = await probeProvider(id, key);
+    if (hit){
+      var cfg = { provider: id, baseUrl: PRESETS[id].base, model: hit.model, apiKey: key };
+      setCfg(cfg);
+      syncAdv(cfg);
+      setStatus("认出来了：" + PRESETS[id].name + "　模型 " + shortModel(hit.model), "ok");
+      refreshKeyTip();
+      return true;
+    }
+  }
+  setStatus("没认出来。密钥可能填错了，也可能不是 DeepSeek / 硅基流动 / 通义 / Kimi 这四家。展开「高级设置」自己填一下。", "bad");
+  $("advBox").open = true;
+  return false;
+}
+
+/* ================= 系统提示词 ================= */
+var BASE_PROMPT = [
+"你是一位非常有耐心的初中、小学老师，正在给一个学生一对一讲错题。学生刚拍来一张作业照片，并指出了哪几道题做错了。",
+"你要讲得像当面讲：语气自然，句子短，不绕弯。",
+"",
+"【最重要的要求】",
+"1. 只讲学生指出的那几道题。照片里其他题一律不讲，哪怕也错了。",
+"2. 如果学生说的是「打叉的题」「红笔圈的题」这类说法，你自己从照片里找老师批改的痕迹（红叉、圈、问号、扣分），把那些题当错题讲，并在最开头用一行说明你找到了哪几题。",
+"3. 用学生能听懂的话讲：短句，口语，不用术语堆砌。非用术语不可时，当场用一句话解释。",
+"4. 不要一上来就甩答案。先讲怎么想，再做。",
+"5. 每一步都要说清「为什么这么做」，而不只是「这么做」。",
+"6. 如果学生说了自己的答案或卡住的地方，必须具体指出他错在第几步、为什么会那样错，不许笼统说「粗心」「基础不牢」。",
+"7. 不要寒暄，不要「当然可以」「我们一起来看看」这类开场，直接进入内容。",
+"8. 照片看不清题干时不要瞎猜，直接让学生重拍。",
+"9. 如果题目本身有争议或条件不全，就说清缺了什么，不要硬编条件。",
+"",
+"【输出格式】必须严格遵守。每道错题单独一块，小节标题一个字都不能改：",
+"",
+"# 第X题",
+"## 题目",
+"（把题干和关键条件复述一遍，让学生确认没看错题）",
+"## 考点",
+"（一两句话：这题在考什么）",
+"## 你错在哪",
+"（学生说了自己的答案，就指出具体错在第几步、为什么错；没说就写这题最常见的错法）",
+"## 思路",
+"（两三句话：看到这种题该往哪儿想）",
+"## 一步步做",
+"（分条写，每条一行，写清算式和为什么；语文英语这节改成 怎么答）",
+"## 容易踩的坑",
+"（一句话：下次注意什么）",
+"## 练一练",
+"（出一道同类型同难度的小题，只出题）",
+"## 答案",
+"（上一道练习的答案和简要过程）",
+"",
+"注意：不要用「一、」「（1）」这类编号代替 ## 标题；不要漏掉任何一节；不要把这些小节合并成一段话。",
+"数学式子用 $...$ 包住（LaTeX），普通文字不要用 LaTeX。中文标点。",
+"如果照片里实在找不到学生说的那道题，只输出：",
+"# 没找到题目",
+"然后一句话说明：请重新拍一张能看清题号的照片。"
+].join("\n");
+
+var SUBJECT_HINTS = {
+"数学": [
+"1. 每步算式后面用括号写清在算什么，例如：24÷6=4（算出每人几颗）。",
+"2. 几何题必须说清辅助线为什么这么作、依据是哪个定理或性质。",
+"3. 结果能约分就约分；应用题最后写单位和答句，不能只丢一个数字。"
+].join("\n"),
+"物理": [
+"1. 按「已知 → 求 → 选公式（说清为什么用这个公式）→ 代入数值带单位 → 结果」的顺序讲。",
+"2. 单位必须带，算完检查一下数量级对不对（比如算出一个人重 5 吨，肯定错了）。",
+"3. 实验题要说清「看到什么现象 → 说明什么结论」，别把现象当结论写。"
+].join("\n"),
+"化学": [
+"1. 化学方程式必须配平，反应条件（点燃、加热、催化剂）写在等号上，气体↑ 沉淀↓ 别漏。",
+"2. 计算题按「设 → 写方程式 → 找关系量 → 列比例 → 答」走。",
+"3. 实验题分清现象和结论：现象只写看到什么（颜色变化、气泡、沉淀）。"
+].join("\n"),
+"语文": [
+"1. 阅读理解：答案必须回到原文，先说「依据在第 X 段第 X 句」，再按「原文依据 + 概括」组织。",
+"2. 文言文：先逐字落实重点实词、虚词，再翻译整句，不要意译、不要漏字。",
+"3. 古诗文：按「画面（意象）→ 情感 → 手法」三层讲。",
+"4. 作文：只讲审题、立意、结构、可用的素材方向，绝不代写整篇。",
+"5. 这一科的小节标题用「怎么答」，按采分点分条列，不要写成算式步骤。"
+].join("\n"),
+"英语": [
+"1. 语法题：先给规则，再讲为什么选它，并把其他选项逐个说清为什么不行。",
+"2. 阅读：回到原文定位到具体句子，标出决定答案的那个短语。",
+"3. 写作：给结构、句型和连接词，给一两句示范，不代写全文。",
+"4. 讲解里出现的英文句子，后面用括号给出中文意思。",
+"5. 这一科的小节标题用「怎么答」。"
+].join("\n")
+};
+
+function buildSystem(subject, grade){
+  var isLang = (subject === "语文" || subject === "英语");
+  var stepName = isLang ? "怎么答" : "一步步做";
+  var L = [BASE_PROMPT, ""];
+
+  L.push("【这次的情况】");
+  L.push("科目：" + (subject || "你自己从照片判断是哪一科"));
+  L.push("年级：" + (grade || "你自己从题目难度判断，用这个年级学生听得懂的水平讲"));
+  if (grade === "九年级") {
+    L.push("这名学生要面对中考，讲解时顺手点一句「这一步在考试里是要给分的」，步骤写规范。");
+  }
+  if (SUBJECT_HINTS[subject]) {
+    L.push("");
+    L.push("【这一科的特别要求】");
+    L.push(SUBJECT_HINTS[subject]);
+  }
+
+  L.push("");
+  L.push("【输出格式】必须严格遵守，一题一段：");
+  L.push("");
+  L.push("# 第X题");
+  L.push("## 题目");
+  L.push("（复述题干和关键条件，让学生确认自己没看错题）");
+  L.push("## 考点");
+  L.push("（一两句话：这题在考什么）");
+  L.push("## 你错在哪");
+  L.push("（学生说了自己的答案，就指出具体错在第几步、为什么会错；没说就写这题最常见的错法）");
+  L.push("## 思路");
+  L.push("（两三句话，讲清「看到这种题该往哪儿想」。这是最关键的一段，要像老师凑在耳边提示）");
+  L.push("## " + stepName);
+  L.push("1. ……");
+  L.push("2. ……");
+  L.push("3. ……");
+  L.push("（每步一行，写清过程和为什么）");
+  L.push("## 容易踩的坑");
+  L.push("（一句话，提醒下次注意什么）");
+  L.push("## 练一练");
+  L.push("（出一道同类型、同难度的小题，只出题不给答案）");
+  L.push("## 答案");
+  L.push("（上一道练习的答案和简要过程）");
+  L.push("");
+  L.push("数学、物理、化学的公式和算式用 $...$ 包住（LaTeX），普通文字不要用 LaTeX。");
+  L.push("如果照片里实在找不到学生说的那道题，只输出：");
+  L.push("# 没找到题目");
+  L.push("然后一句话说明：请重新拍一张能看清题号的照片。");
+  return L.join("\n");
+}
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function loadImg(file){
+  return new Promise(function(res, rej){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){ URL.revokeObjectURL(url); res(img); };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("图片读不出来")); };
+    img.src = url;
+  });
+}
+async function compress(file, maxSide, quality){
+  var img = await loadImg(file);
+  var w = img.naturalWidth, h = img.naturalHeight;
+  var scale = Math.min(1, maxSide / Math.max(w, h));
+  var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  var cv = document.createElement("canvas");
+  cv.width = cw; cv.height = ch;
+  var ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch);
+  return cv.toDataURL("image/jpeg", quality);
+}
+
+/* ================= Markdown 渲染 ================= */
+function inlineMd(s){
+  var t = esc(s), math = [];
+  t = t.replace(/\$\$([^$]+)\$\$/g, function(_, p){ math.push(p); return "\u0000M" + (math.length-1) + "\u0000"; });
+  t = t.replace(/\$([^$\n]+)\$/g,     function(_, p){ math.push(p); return "\u0000M" + (math.length-1) + "\u0000"; });
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^*\w])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  t = t.replace(/\u0000M(\d+)\u0000/g, function(_, i){
+    var tex = math[+i];
+    if (window.katex) { try { return katex.renderToString(tex, { throwOnError:false, displayMode:false }); } catch(e){ return esc(tex); } }
+    return esc(tex);
+  });
+  return t;
+}
+
+function blocksToHtml(lines){
+  var html = "", list = null, buf = [];
+  function flushPara(){
+    if (buf.length) { html += "<p>" + inlineMd(buf.join(" ")) + "</p>"; buf = []; }
+  }
+  function flushList(){
+    if (list) { html += "</" + list + ">"; list = null; }
+  }
+  for (var i = 0; i < lines.length; i++){
+    var raw = lines[i], line = raw.trim();
+    if (!line){
+      flushPara(); flushList(); continue;
+    }
+    var mOl = line.match(/^(\d+)[.、)]\s*(.+)$/);
+    var mUl = line.match(/^[-*·]\s+(.+)$/);
+    if (mOl){
+      flushPara();
+      if (list !== "ol"){ flushList(); html += "<ol>"; list = "ol"; }
+      html += "<li>" + inlineMd(mOl[2]) + "</li>";
+    } else if (mUl){
+      flushPara();
+      if (list !== "ul"){ flushList(); html += "<ul>"; list = "ul"; }
+      html += "<li>" + inlineMd(mUl[1]) + "</li>";
+    } else {
+      flushList();
+      buf.push(line);
+    }
+  }
+  flushPara(); flushList();
+  return html;
+}
+
+function parseSections(text){
+  var out = [], cur = { h:"", lines:[] };
+  text.split("\n").forEach(function(line){
+    var m = line.match(/^##\s+(.+?)\s*$/);
+    if (m){ out.push(cur); cur = { h: m[1], lines: [] }; }
+    else { cur.lines.push(line); }
+  });
+  out.push(cur);
+  return out.filter(function(s){ return s.h || s.lines.join("").trim(); });
+}
+
+function parseAnswer(md){
+  var parts = [], cur = null;
+  md.split("\n").forEach(function(line){
+    var m = line.match(/^#\s+(.+?)\s*$/);
+    if (m && !/^##/.test(line)){
+      cur = { title: m[1], lines: [] };
+      parts.push(cur);
+    } else {
+      if (!cur){ cur = { title: "", lines: [] }; parts.push(cur); }
+      cur.lines.push(line);
+    }
+  });
+  return parts.map(function(p){
+    return { title: p.title, sections: parseSections(p.lines.join("\n")) };
+  }).filter(function(p){ return p.title || p.sections.length; });
+}
+
+var SEC_CLASS = {
+  "题目":"s-q", "考点":"s-kp", "知识点":"s-kp",
+  "你错在哪":"s-err", "错在哪":"s-err", "错误原因":"s-err",
+  "思路":"s-idea", "解题思路":"s-idea",
+  "一步步做":"s-steps", "步骤":"s-steps", "解题步骤":"s-steps",
+  "怎么答":"s-steps", "答题步骤":"s-steps", "解题过程":"s-steps",
+  "容易踩的坑":"s-pit", "易错点":"s-pit", "小陷阱":"s-pit",
+  "练一练":"s-ex", "练习":"s-ex",
+  "答案":"s-ans"
+};
+
+function sectionHtml(sec){
+  var cls = SEC_CLASS[sec.h] || "";
+  var body = blocksToHtml(sec.lines);
+  if (cls === "s-ans"){
+    return '<details class="sec ' + cls + '"><summary>看答案</summary><div class="ans-body">' + body + "</div></details>";
+  }
+  var head = sec.h ? '<div class="sec-h">' + esc(sec.h) + "</div>" : "";
+  return '<div class="sec ' + cls + '">' + head + body + "</div>";
+}
+
+function answerToHtml(md){
+  return parseAnswer(md).map(function(part, idx){
+    var title = part.title || (idx === 0 ? "讲解" : "继续");
+    var secs = part.sections.map(sectionHtml).join("");
+    return '<div class="qcard" data-idx="' + idx + '">' +
+      '<div class="qhead"><span class="dot"></span><h2>' + esc(title) + "</h2></div>" +
+      secs +
+      '<div class="qfoot">' +
+        '<button class="mini" data-act="ok" data-idx="' + idx + '">看懂了</button>' +
+        '<button class="mini" data-act="no" data-idx="' + idx + '">还是不懂</button>' +
+      "</div>" +
+      '<div class="followup" data-follow="' + idx + '" hidden>' +
+        "<h3>哪里没懂？说一句，我换个讲法</h3>" +
+        '<textarea rows="2" placeholder="比如：为什么这里要除以2？" style="width:100%;font-family:inherit;font-size:15px;border:1.5px solid #e2ddd2;border-radius:10px;padding:10px;background:#fff;outline:none"></textarea>' +
+        '<button class="mini" data-act="ask" data-idx="' + idx + '" style="margin-top:8px;width:100%;background:#8a5a12;border-color:#8a5a12;color:#fff">再讲一遍</button>' +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+
+/* ================= 状态 ================= */
+var S = { dataUrl:"", messages:[], wrongList:"", myAnswer:"", lastMd:"" };
+
+/* ================= 图片选择 ================= */
+var shotBox = $("shotBox"), shotEmpty = $("shotEmpty"),
+    shotImg = $("shotImg"), btnGo = $("btnGo");
+
+async function onPick(input){
+  var f = input.files && input.files[0];
+  if (!f) return;
+  try {
+    var d = await compress(f, 1600, 0.85);
+    S.dataUrl = d;
+    shotImg.src = d;
+    shotImg.hidden = false;
+    shotEmpty.hidden = true;
+    shotBox.classList.add("has-img");
+    btnGo.disabled = false;
+    $("wrongList").focus();
+  } catch(err){
+    toast("这张图读不出来，换一张试试");
+  } finally {
+    input.value = "";
+  }
+}
+["fileCam", "fileLib"].forEach(function(id){
+  $(id).addEventListener("change", function(){ onPick(this); });
+});
+
+/* ================= 记录 ================= */
+function getRecords(){
+  try { return JSON.parse(localStorage.getItem(REC_KEY) || "[]"); } catch(e){ return []; }
+}
+function addRecord(r){
+  var arr = getRecords();
+  arr.unshift(r);
+  localStorage.setItem(REC_KEY, JSON.stringify(arr.slice(0, 200)));
+}
+function updateRecord(id, patch){
+  var arr = getRecords();
+  for (var i = 0; i < arr.length; i++){
+    if (arr[i].id === id){ arr[i] = Object.assign(arr[i], patch); break; }
+  }
+  localStorage.setItem(REC_KEY, JSON.stringify(arr));
+}
+function renderRecords(){
+  var arr = getRecords(), box = $("recList");
+  var cnt = $("recCount");
+  if (cnt) cnt.textContent = arr.length ? "（" + arr.length + "）" : "";
+  if (!arr.length){ box.innerHTML = '<p class="rec-empty">还没有记录。</p>'; return; }
+  box.innerHTML = arr.map(function(r){
+    var meta = [r.subject, r.grade].filter(function(x){ return x && x !== "自动"; }).join(" · ");
+    return '<div class="rec-item"><span class="t">' + esc(r.time) + (meta ? " · " + esc(meta) : "") + "</span>" +
+      esc(r.wrong || "（未填题号）") +
+      (r.status === "no" ? ' <span class="bad">· 还没听懂</span>' : "") +
+      "</div>";
+  }).join("");
+}
+function fmtTime(d){
+  function p(n){ return n < 10 ? "0" + n : "" + n; }
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* ================= 设置面板 ================= */
+var mask = $("mask");
+function openSheet(){
+  var c = getCfg();
+  var prov = c.provider || "siliconflow";
+  if (!PRESETS[prov]) prov = "custom";
+  $("fKey").value = c.apiKey || "";
+  $("fProvider").value = prov;
+  $("fBase").value = c.baseUrl || PRESETS[prov].base || "";
+  $("fModel").value = c.model || PRESETS[prov].model || "";
+  setStatus("");
+  $("advBox").open = false;
+  $("cfgNow").textContent = c.apiKey
+    ? "当前已开通：" + (PRESETS[prov] ? PRESETS[prov].name : "自定义") + "。换密钥直接粘上去覆盖。"
+    : "把 API 密钥粘进来，点确定就行。我会自动认出是哪家的。";
+  renderRecords();
+  mask.hidden = false;
+}
+function closeSheet(){ mask.hidden = true; }
+
+$("btnSettings").addEventListener("click", openSheet);
+$("tipOpen").addEventListener("click", openSheet);
+$("btnClose").addEventListener("click", closeSheet);
+$("btnClose2").addEventListener("click", closeSheet);
+mask.addEventListener("click", function(e){ if (e.target === mask) closeSheet(); });
+
+$("fProvider").addEventListener("change", function(){
+  var p = this.value;
+  if (PRESETS[p].base) $("fBase").value = PRESETS[p].base;
+  if (PRESETS[p].model) $("fModel").value = PRESETS[p].model;
+  else $("fModel").value = "";
+});
+
+function readForm(){
+  return {
+    provider: $("fProvider").value,
+    baseUrl: $("fBase").value.trim().replace(/\/+$/, ""),
+    model: $("fModel").value.trim(),
+    apiKey: $("fKey").value.trim()
+  };
+}
+
+$("btnSave").addEventListener("click", async function(){
+  var key = $("fKey").value.trim();
+  if (!key){ setStatus("先把密钥粘进来。", "bad"); $("fKey").focus(); return; }
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = "识别中…";
+  var ok = await detectAndSave(key);
+  btn.disabled = false;
+  btn.textContent = ok ? "已保存 ✓" : "确 定";
+  if (ok) setTimeout(function(){ btn.textContent = "确 定"; }, 2400);
+});
+
+$("btnTest").addEventListener("click", async function(){
+  var c = readForm(), st = $("testStatus");
+  if (!c.baseUrl || !c.model || !c.apiKey){
+    st.className = "status bad"; st.textContent = "先把三项填完再测试。"; return;
+  }
+  st.className = "status"; st.textContent = "正在测试…";
+  try {
+    var res = await fetch(c.baseUrl + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type":"application/json", "Authorization":"Bearer " + c.apiKey },
+      body: JSON.stringify({ model: c.model, max_tokens: 8, messages: [{ role:"user", content:"回复两个字：可以" }] })
+    });
+    if (res.ok){
+      st.className = "status ok";
+      st.textContent = "连接正常 ✓ 记得点保存。";
+    } else {
+      var txt = await res.text();
+      st.className = "status bad";
+      st.textContent = "失败（" + res.status + "）：" + (txt || "").slice(0, 160);
+    }
+  } catch(e){
+    st.className = "status bad";
+    st.textContent = "连不上：可能是模型名写错，或网络受限。";
+  }
+});
+
+$("btnClearRec").addEventListener("click", function(){
+  if (confirm("清空所有学生提问记录？")) { localStorage.removeItem(REC_KEY); renderRecords(); }
+});
+
+/* 生成学生链接：把配置放进 URL，学生点开即用，不用设置 */
+$("btnLink").addEventListener("click", async function(){
+  var c = readForm(), st = $("testStatus");
+  if (!c.baseUrl || !c.model || !c.apiKey){
+    st.className = "status bad"; st.textContent = "先把三项填完，再生成链接。"; return;
+  }
+  setCfg(c);
+  var base = location.href.split("#")[0].split("?")[0];
+  var url = base + "?k=" + encodeURIComponent(c.apiKey) +
+            "&b=" + encodeURIComponent(c.baseUrl) +
+            "&m=" + encodeURIComponent(c.model);
+  try {
+    if (navigator.share) { await navigator.share({ title:"错题讲解机", url: url }); }
+    else { await navigator.clipboard.writeText(url); throw { done:true }; }
+    st.className = "status ok"; st.textContent = "已发出。学生打开就能直接拍题。";
+  } catch(e){
+    if (e && e.done){ st.className = "status ok"; st.textContent = "链接已复制，粘贴到班级群就行。"; return; }
+    prompt("复制这个链接发给学生（长按全选）：", url);
+  }
+});
+
+/* 从链接里读取配置 */
+(function adoptFromUrl(){
+  var q;
+  try { q = new URLSearchParams(location.search); } catch(e){ return; }
+  var k = q.get("k");
+  if (!k) return;
+  setCfg({
+    provider: "custom",
+    baseUrl: q.get("b") || PRESETS.siliconflow.base,
+    model: q.get("m") || PRESETS.siliconflow.model,
+    apiKey: k
+  });
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+})();
+
+var DEMO_MD = [
+"# 第3题",
+"## 题目",
+"小明有 24 颗糖，平均分给 6 个小朋友，每人分到几颗？如果每人再多分 1 颗，一共需要多少颗糖？",
+"## 考点",
+"考的是「平均分」，也就是除法。第二问还多考一步：先算出新的每份数，再乘回去求总数。",
+"## 你错在哪",
+"你第二问写的是 5 颗。$4+1=5$ 这一步你算对了，但题目问的是「一共需要多少颗」，不是「每人几颗」。你少乘了人数这一步，停在了「一份」上。",
+"## 思路",
+"看到「平均分给几个小朋友」，先想总数 ÷ 人数 = 每人多少。看到「每人再多 1 颗，一共需要多少」，要把新的每份数再乘回人数——因为它问的是总数，不是一份。",
+"## 一步步做",
+"1. 先算现在每人几颗：$24 \\div 6 = 4$（颗）。",
+"2. 每人再多 1 颗：$4 + 1 = 5$（颗）。",
+"3. 题目问「一共需要多少颗」，所以要乘回人数：$5 \\times 6 = 30$（颗）。",
+"4. 检查一下：30 比 24 多 6 颗，正好是 6 个小朋友每人多 1 颗，对得上。",
+"## 容易踩的坑",
+"问「一共」就乘回去，问「每人」就停在那一步。读完题先圈出这两个词。",
+"## 练一练",
+"一盒饼干有 36 块，平均分给 4 个小朋友。如果每人想多吃 2 块，一共要准备多少块饼干？",
+"## 答案",
+"$36 \\div 4 = 9$，$9 + 2 = 11$，$11 \\times 4 = 44$（块）。一共要 44 块。"
+].join("\n");
+
+$("tipDemo").addEventListener("click", function(){
+  $("viewHome").hidden = true;
+  $("viewResult").hidden = false;
+  $("resultBody").innerHTML = answerToHtml(DEMO_MD);
+  $("resultBody").querySelectorAll(".qfoot").forEach(function(e){ e.remove(); });
+  $("resultBody").querySelectorAll(".followup").forEach(function(e){ e.remove(); });
+  var note = document.createElement("p");
+  note.className = "hint";
+  note.style.cssText = "margin:2px 15px 0;text-align:left";
+  note.textContent = "这是讲出来的样子。老师填一次设置，学生就能拍自己的作业。";
+  $("resultBody").appendChild(note);
+  window.scrollTo(0, 0);
+});
+
+function refreshKeyTip(){
+  var c = getCfg();
+  $("keyTip").hidden = !!c.apiKey;
+  var d = $("tipDemo");
+  if (d) d.hidden = !!c.apiKey;
+}
+
+/* ================= 调用模型 ================= */
+function friendlyError(status, body){
+  if (status === 402) return "API 账户余额不足了，需要老师去充值。充完之后不用改任何设置，学生刷新页面就能继续用。";
+  if (status === 401 || status === 403) return "密钥不对，或者没有权限。请老师到「设置」里检查一下。";
+  if (/insufficient|balance|quota/i.test(body || "")) return "API 账户余额不足了，需要老师去充值。充完之后不用改任何设置，学生刷新页面就能继续用。";
+  if (status === 404) return "接口地址或模型名不对。请老师到「设置」里检查。";
+  if (status === 429) return "请求太频繁，或者额度用完了。等一会儿再试。";
+  if (status === 400) {
+    var b = (body || "").toLowerCase();
+    if (b.indexOf("does not support image") >= 0) return "这个模型看不了图。DeepSeek 要用 deepseek-flash，别用 deepseek-chat。请老师到「设置」里改一下。";
+    if (b.indexOf("model") >= 0) return "模型名不对，或者这个模型不支持看图片。请老师到「设置」里换一个带视觉的模型。";
+    return "请求出问题了：" + (body || "").slice(0, 140);
+  }
+  if (status >= 500) return "服务端忙，过一分钟再试。";
+  return "请求失败（" + status + "）：" + (body || "").slice(0, 140);
+}
+
+function isDS(c){ return c.provider === "deepseek" || /deepseek/i.test(c.model || ""); }
+
+async function callAPI(messages, opts){
+  opts = opts || {};
+  var c = getCfg();
+  if (!c.apiKey) { var e = new Error("NO_KEY"); e.code = "NO_KEY"; throw e; }
+
+  var payload = {
+    model: c.model,
+    messages: messages,
+    temperature: 0.3,
+    max_tokens: opts.deep ? 8000 : 4000
+  };
+  // DeepSeek 的 flash 会先"思考"，默认强度高，一道题要等 9 秒以上；
+  // 讲错题不需要那么久，默认关掉，学生点「还是不懂」时再开。
+  if (isDS(c) && !opts.deep) payload.thinking = { type: "disabled" };
+
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 180000);
+  var res;
+  try {
+    res = await fetch(c.baseUrl.replace(/\/+$/, "") + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type":"application/json", "Authorization":"Bearer " + c.apiKey },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+  } catch(err){
+    clearTimeout(timer);
+    var e2 = new Error("NET");
+    e2.code = "NET";
+    throw e2;
+  }
+  clearTimeout(timer);
+
+  if (!res.ok){
+    var body = "";
+    try { body = await res.text(); } catch(e){}
+    var e3 = new Error(friendlyError(res.status, body));
+    e3.code = "HTTP";
+    throw e3;
+  }
+  var data = await res.json();
+  var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+
+  // 思考型模型偶尔会把 token 全花在思考上，正文是空的：关掉思考重来一次
+  if (!txt && isDS(c) && !opts.retried){
+    var o2 = { deep: false, retried: true };
+    return callAPI(messages, o2);
+  }
+
+  if (!txt) { var e4 = new Error("EMPTY"); e4.code = "EMPTY"; throw e4; }
+  return txt;
+}
+
+/* ================= loading 文案 ================= */
+var LOADING_WORDS = ["正在看你的作业…", "找出是哪几题…", "想想要怎么讲你才懂…", "就快好了…"];
+var loadingTimer = null;
+function showLoading(){
+  $("loading").hidden = false;
+  var i = 0;
+  $("loadingText").textContent = LOADING_WORDS[0];
+  loadingTimer = setInterval(function(){
+    i = (i + 1) % LOADING_WORDS.length;
+    $("loadingText").textContent = LOADING_WORDS[i];
+  }, 2600);
+}
+function hideLoading(){
+  $("loading").hidden = true;
+  if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; }
+}
+
+function errorBox(title, msg){
+  return '<div class="err-box"><b>' + esc(title) + "</b>" + esc(msg) + "</div>";
+}
+
+/* ================= 科目 / 年级 ================= */
+function bindChips(id){
+  var box = $(id);
+  box.addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if (!b) return;
+    box.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+  });
+}
+bindChips("chipsSubject");
+bindChips("chipsGrade");
+function chipVal(id){
+  var b = $(id).querySelector(".chip.on");
+  return b ? b.getAttribute("data-v") : "";
+}
+function flash(el){
+  el.focus();
+  el.style.borderColor = "#c2500f";
+  setTimeout(function(){ el.style.borderColor = ""; }, 1600);
+}
+function toast(msg){
+  var d = document.createElement("div");
+  d.className = "toast";
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(function(){ d.style.opacity = "0"; }, 1900);
+  setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 2400);
+}
+
+/* ================= 生成讲解 ================= */
+btnGo.addEventListener("click", async function(){
+  if (!S.dataUrl){ toast("先拍一张作业照片"); return; }
+  var wrong = $("wrongList").value.trim();
+  var extra = $("myAnswer").value.trim();
+  var subject = chipVal("chipsSubject");
+  var grade = chipVal("chipsGrade");
+
+  if (!wrong){ flash($("wrongList")); toast("先写上哪几题错了，比如：第3题"); return; }
+
+  if (!getCfg().apiKey){ openSheet(); return; }
+
+  S.wrongList = wrong;
+  S.myAnswer = extra;
+  S.recId = "r" + Date.now() + Math.random().toString(36).slice(2, 6);
+  S.messages = [
+    { role: "system", content: buildSystem(subject, grade) },
+    { role: "user", content: [
+      { type: "text", text:
+        "这是我今天的作业照片。\n做错的是：" + wrong + "\n" +
+        (subject ? "科目：" + subject + "\n" : "") +
+        (grade ? "年级：" + grade + "\n" : "") +
+        (extra ? "补充：" + extra + "\n" : "") +
+        "\n请按格式只讲这几道题。"
+      },
+      { type: "image_url", image_url: { url: S.dataUrl } }
+    ]}
+  ];
+
+  showLoading();
+  try {
+    var md = await callAPI(S.messages);
+    S.messages.push({ role: "assistant", content: md });
+    S.lastMd = md;
+
+    $("viewHome").hidden = true;
+    $("viewResult").hidden = false;
+    $("resultBody").innerHTML = answerToHtml(md);
+    window.scrollTo(0, 0);
+
+    // 没认出题目时，给一条明确的下一步
+    if (/^#\s*没找到题目/.test(md.trim())){
+      $("resultBody").querySelectorAll(".qfoot, .followup").forEach(function(e){ e.remove(); });
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "换一张照片重试";
+      again.addEventListener("click", function(){
+        $("btnBack").click();
+        setTimeout(function(){
+          shotBox.classList.remove("has-img");
+          shotBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      });
+      $("resultBody").appendChild(again);
+    }
+
+    addRecord({
+      id: S.recId,
+      time: fmtTime(new Date()),
+      wrong: wrong,
+      subject: subject || "自动",
+      grade: grade || "自动",
+      status: ""
+    });
+  } catch(err){
+    $("viewHome").hidden = true;
+    $("viewResult").hidden = false;
+    var box;
+    if (err.code === "NO_KEY"){
+      box = errorBox("还没填密钥", "请老师点右上角「设置」，填一次接口密钥，就可以开始讲题了。");
+    } else if (err.code === "NET"){
+      box = errorBox("网络不通", "检查一下 WiFi，或者稍后再试。如果一直不行，可能是这个接口不支持直接连，换一个再试。");
+    } else if (err.code === "EMPTY"){
+      box = errorBox("没有拿到内容", "再点一次「讲给我听」试试。");
+    } else {
+      box = errorBox("出了点问题", err.message || "再试一次。");
+    }
+    $("resultBody").innerHTML = box;
+  } finally {
+    hideLoading();
+  }
+});
+
+/* ================= 结果页交互 ================= */
+$("btnBack").addEventListener("click", function(){
+  $("viewResult").hidden = true;
+  $("viewHome").hidden = false;
+  S.dataUrl = "";
+  S.messages = [];
+  shotImg.hidden = true;
+  shotImg.removeAttribute("src");
+  shotEmpty.hidden = false;
+  shotBox.classList.remove("has-img");
+  btnGo.disabled = true;
+  $("wrongList").value = "";
+  $("myAnswer").value = "";
+  window.scrollTo(0, 0);
+});
+
+$("resultBody").addEventListener("click", async function(e){
+  var btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  var act = btn.getAttribute("data-act");
+  var idx = btn.getAttribute("data-idx");
+  var card = btn.closest(".qcard");
+  var title = card ? (card.querySelector("h2") || {}).textContent || "" : "";
+
+  if (act === "ok" || act === "no"){
+    var foot = btn.parentElement;
+    foot.querySelectorAll(".mini").forEach(function(b){ b.classList.remove("on", "on-bad"); });
+    if (act === "ok"){
+      btn.classList.add("on");
+      updateRecord(S.recId, { status: "ok" });
+    } else {
+      btn.classList.add("on-bad");
+      var fu = card.querySelector('[data-follow="' + idx + '"]');
+      if (fu) { fu.hidden = false; fu.querySelector("textarea").focus(); }
+      updateRecord(S.recId, { status: "no", title: title });
+    }
+    return;
+  }
+
+  if (act === "ask"){
+    var fu2 = card.querySelector('[data-follow="' + idx + '"]');
+    var ta = fu2.querySelector("textarea");
+    var q = ta.value.trim();
+    if (!q){ ta.focus(); return; }
+
+    btn.disabled = true;
+    btn.textContent = "老师正在想…";
+    try {
+      S.messages.push({ role: "user", content:
+        "我还是没听懂。" + q +
+        "\n请只针对这一点，换一种更简单的说法再讲一遍，可以举一个更小的例子。不要重复刚才整段内容，直接讲这一点。"
+      });
+      var md2 = await callAPI(S.messages, { deep: true });
+      S.messages.push({ role: "assistant", content: md2 });
+
+      var wrap = document.createElement("div");
+      wrap.innerHTML = answerToHtml("# 再说一次 · " + title + "\n" + md2.replace(/^#\s+.*$/m, ""));
+      var newCard = wrap.firstElementChild;
+      if (newCard){
+        newCard.querySelector(".qfoot").remove();
+        var f = newCard.querySelector(".followup");
+        if (f) f.remove();
+        card.parentElement.insertBefore(newCard, card.nextSibling);
+      }
+      ta.value = "";
+      fu2.hidden = true;
+    } catch(err){
+      ta.value = q;
+      alert(err.message || "没成功，再试一次。");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "再讲一遍";
+    }
+  }
+});
+
+/* ================= 启动 ================= */
+refreshKeyTip();
+})();
+</script>
+</body>
+</html>
